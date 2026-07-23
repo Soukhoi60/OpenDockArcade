@@ -498,27 +498,25 @@ class SidePanel:
                 joint.center_z + offset,
             ),
         ]
+
     def _alignment_key_centers(
         self,
         joint: PanelJoint,
     ) -> list[tuple[float, float]]:
+        """Retourne les centres des deux clés d'un joint.
+
+        ``horizontal`` :
+        - séparation verticale ;
+        - X reste égal à joint.center_x ;
+        - les clés sont réparties suivant Z.
+
+        ``vertical`` :
+        - séparation horizontale ;
+        - Z reste égal à joint.center_z ;
+        - les clés sont réparties suivant X.
         """
-        Retourne les centres des deux clés d’un joint.
 
-        Pour une séparation verticale :
-
-        - la clé traverse la séparation suivant X ;
-        - les deux clés sont réparties suivant Z.
-
-        Pour une séparation horizontale :
-
-        - la clé traverse la séparation suivant Z ;
-        - les deux clés sont réparties suivant X.
-        """
-
-        offset = (
-            cabinet.side_panel_alignment_key_offset
-        )
+        offset = cabinet.side_panel_alignment_key_offset
 
         if joint.orientation == "horizontal":
             return [
@@ -542,6 +540,7 @@ class SidePanel:
                 joint.center_z,
             ),
         ]
+
     def _make_y_cylinder(
         self,
         *,
@@ -552,6 +551,7 @@ class SidePanel:
         length: float,
         direction_y: float,
     ) -> cq.Workplane:
+
         """Construit un cylindre orienté suivant l’axe Y."""
 
         solid = cq.Solid.makeCylinder(
@@ -613,23 +613,25 @@ class SidePanel:
             size_x = key_width
             size_z = key_length
 
-        if self.side == "left":
-            center_y = pocket_depth / 2.0 - 0.1
-        else:
-            center_y = -pocket_depth / 2.0 + 0.1
+        # Le flanc est extrudé depuis le plan Y = 0. Selon
+        # l'orientation du plan XZ et le miroir gauche/droite, la
+        # matière peut se trouver du côté Y positif ou négatif.
+        # Un outil symétrique autour de Y = 0 garantit donc que le
+        # logement pénètre toujours de ``pocket_depth`` dans la pièce.
+        cutter_depth = pocket_depth * 2.0
 
         return (
             cq.Workplane("XY")
             .box(
                 size_x,
-                pocket_depth,
+                cutter_depth,
                 size_z,
                 centered=(True, True, True),
             )
             .translate(
                 (
                     center_x,
-                    center_y,
+                    0.0,
                     center_z,
                 )
             )
@@ -766,6 +768,7 @@ class SidePanel:
                 result = result.cut(pocket)
 
         return result
+
     def _section_definitions(
         self,
     ) -> list[PanelSection]:
@@ -931,8 +934,10 @@ class SidePanel:
             )
         )
 
-    def build(self) -> cq.Workplane:
-        """Construit le flanc complet avec ses fixations."""
+    def _build_panel_before_alignment_pockets(
+        self,
+    ) -> cq.Workplane:
+        """Construit le flanc avant l'usinage des clés d'alignement."""
 
         self._validate_parameters()
 
@@ -958,9 +963,13 @@ class SidePanel:
             panel
         )
 
-        panel = self._cut_alignment_key_pockets(
-            panel
-        )
+        return panel.clean()
+
+    def build(self) -> cq.Workplane:
+        """Construit le flanc complet avec ses fixations."""
+
+        panel = self._build_panel_before_alignment_pockets()
+        panel = self._cut_alignment_key_pockets(panel)
 
         return panel.clean()
 
@@ -974,7 +983,11 @@ class SidePanel:
         individuellement vers l'origine.
         """
 
-        full_panel = self.build()
+        # Les logements sont volontairement usinés après l'extraction
+        # de chaque section. Cette séquence évite que l'intersection
+        # booléenne utilisée pour découper le flanc ne supprime ou ne
+        # referme les demi-logements situés exactement sur une frontière.
+        full_panel = self._build_panel_before_alignment_pockets()
 
         sections: dict[str, cq.Workplane] = {}
 
@@ -985,6 +998,14 @@ class SidePanel:
 
             section_model = full_panel.intersect(
                 cutter
+            )
+
+            # Chaque outil de logement est défini dans le repère global
+            # du flanc. Les outils sans intersection avec cette section
+            # sont sans effet ; ceux placés sur ses chants créent
+            # directement les demi-logements attendus.
+            section_model = self._cut_alignment_key_pockets(
+                section_model
             )
 
             try:
