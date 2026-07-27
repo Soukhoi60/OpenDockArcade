@@ -78,7 +78,12 @@ class Chassis:
         frame: Frame,
         crossbar_y: list[float],
     ) -> None:
-        """Ajoute les trois traverses principales."""
+        """
+        Ajoute les trois traverses principales.
+
+        Chaque traverse constitue la semelle supérieure d'une poutre
+        renforcée par deux âmes inférieures.
+        """
 
         crossbar_length = (
             cabinet.base_width
@@ -100,7 +105,13 @@ class Chassis:
         frame: Frame,
         crossbar_y: list[float],
     ) -> None:
-        """Ajoute une nervure sous chaque traverse."""
+        """
+        Ajoute deux âmes sous chaque traverse.
+
+        Les deux nervures remplacent l'unique nervure centrale et
+        améliorent la rigidité en flexion ainsi que la résistance
+        à la torsion.
+        """
 
         rib_length = (
             cabinet.base_width
@@ -108,15 +119,41 @@ class Chassis:
             - 2.0 * cabinet.rib_end_margin
         )
 
-        for y in crossbar_y:
-            frame.add_box(
-                x=0,
-                y=y,
-                z=-cabinet.rib_height + 0.2,
-                width=rib_length,
-                depth=cabinet.rib_width,
-                height=cabinet.rib_height,
+        maximum_offset = (
+            cabinet.crossbar_width / 2.0
+            - cabinet.rib_width / 2.0
+            - 1.0
+        )
+
+        rib_offset = min(
+            cabinet.crossbar_width * 0.25,
+            maximum_offset,
+        )
+
+        if rib_offset <= 0.0:
+            raise ValueError(
+                "La traverse est trop étroite pour recevoir "
+                "deux nervures de renfort."
             )
+
+        rib_z = (
+            -cabinet.rib_height
+            + 0.2
+        )
+
+        for y in crossbar_y:
+            for offset_y in (
+                -rib_offset,
+                rib_offset,
+            ):
+                frame.add_box(
+                    x=0,
+                    y=y + offset_y,
+                    z=rib_z,
+                    width=rib_length,
+                    depth=cabinet.rib_width,
+                    height=cabinet.rib_height,
+                )
 
     def _cut_pad_pockets(
         self,
@@ -213,6 +250,70 @@ class Chassis:
         ])
 
         return positions
+
+    def _add_radial_boss_ribs(
+        self,
+        frame: Frame,
+        positions: list[tuple[float, float]],
+        *,
+        boss_diameter: float,
+        boss_height: float,
+    ) -> None:
+        """
+        Ajoute quatre nervures radiales autour de chaque bossage.
+
+        Les dimensions sont dérivées du diamètre du bossage afin de ne
+        nécessiter aucun nouveau paramètre dans la configuration.
+        """
+
+        rib_width = max(2.4, boss_diameter * 0.22)
+        rib_length = max(4.0, boss_diameter * 0.45)
+        rib_height = max(2.0, boss_height * 0.65)
+
+        rib_z = (
+            -rib_height
+            + 0.2
+        )
+
+        radial_offset = (
+            boss_diameter / 2.0
+            + rib_length / 2.0
+            - 0.6
+        )
+
+        for x, y in positions:
+            frame.add_box(
+                x=x - radial_offset,
+                y=y,
+                z=rib_z,
+                width=rib_length,
+                depth=rib_width,
+                height=rib_height,
+            )
+            frame.add_box(
+                x=x + radial_offset,
+                y=y,
+                z=rib_z,
+                width=rib_length,
+                depth=rib_width,
+                height=rib_height,
+            )
+            frame.add_box(
+                x=x,
+                y=y - radial_offset,
+                z=rib_z,
+                width=rib_width,
+                depth=rib_length,
+                height=rib_height,
+            )
+            frame.add_box(
+                x=x,
+                y=y + radial_offset,
+                z=rib_z,
+                width=rib_width,
+                depth=rib_length,
+                height=rib_height,
+            )
 
     def _add_joiner_bosses(
         self,
@@ -462,6 +563,52 @@ class Chassis:
             ),
         ]
 
+    def _add_screen_support_bridges(
+        self,
+        frame: Frame,
+    ) -> None:
+        """
+        Relie les bossages des supports d'écran au rail arrière.
+
+        Sans ces ponts, chaque bossage arrière peut devenir un solide
+        indépendant après la découpe du châssis en quatre modules.
+        """
+
+        rear_edge_y = cabinet.base_depth / 2.0
+        bridge_depth = (
+            rear_edge_y
+            - cabinet.screen_support_mount_y
+        )
+
+        if bridge_depth <= 0.0:
+            raise ValueError(
+                "La position des supports d'écran doit rester "
+                "à l'intérieur du bord arrière du châssis."
+            )
+
+        bridge_center_y = (
+            cabinet.screen_support_mount_y
+            + rear_edge_y
+        ) / 2.0
+
+        bridge_z = (
+            -cabinet.screen_support_boss_height
+            + 0.2
+        )
+
+        for x in (
+            -cabinet.screen_support_mount_x,
+            cabinet.screen_support_mount_x,
+        ):
+            frame.add_box(
+                x=x,
+                y=bridge_center_y,
+                z=bridge_z,
+                width=cabinet.screen_support_boss_diameter,
+                depth=bridge_depth,
+                height=cabinet.screen_support_boss_height,
+            )
+
     def _add_screen_support_mount_bosses(
         self,
         frame: Frame,
@@ -511,6 +658,31 @@ class Chassis:
                 ),
             )
 
+
+    def _add_longitudinal_ribs(
+        self,
+        frame: Frame,
+        crossbar_y: list[float],
+    ) -> None:
+        """Ajoute deux longerons longitudinaux entre les traverses."""
+
+        if len(crossbar_y) < 3:
+            return
+
+        length = crossbar_y[-1] - crossbar_y[0]
+        z = -cabinet.rib_height + 0.2
+        x_offset = cabinet.base_width * 0.18
+
+        for x in (-x_offset, x_offset):
+            frame.add_box(
+                x=x,
+                y=(crossbar_y[0] + crossbar_y[-1]) / 2.0,
+                z=z,
+                width=cabinet.rib_width,
+                depth=length,
+                height=cabinet.rib_height,
+            )
+
     def build_full(self) -> cq.Workplane:
         """Construit le châssis complet avant découpage."""
 
@@ -540,6 +712,11 @@ class Chassis:
             crossbar_y,
         )
 
+        self._add_longitudinal_ribs(
+            frame,
+            crossbar_y,
+        )
+
         self._cut_pad_pockets(
             frame,
             pad_x,
@@ -547,18 +724,49 @@ class Chassis:
         )
 
         self._add_joiner_bosses(frame)
+        self._add_radial_boss_ribs(
+            frame,
+            self._joiner_boss_positions(),
+            boss_diameter=cabinet.joiner_boss_diameter,
+            boss_height=cabinet.joiner_boss_height,
+        )
         self._cut_joiner_insert_pockets(frame)
 
         self._add_guide_mount_bosses(frame)
+        self._add_radial_boss_ribs(
+            frame,
+            self._guide_mount_positions(),
+            boss_diameter=cabinet.guide_boss_diameter,
+            boss_height=cabinet.guide_boss_height,
+        )
         self._cut_guide_insert_pockets(frame)
 
         self._add_rear_stop_mount_bosses(frame)
+        self._add_radial_boss_ribs(
+            frame,
+            self._rear_stop_mount_positions(),
+            boss_diameter=cabinet.rear_stop_boss_diameter,
+            boss_height=cabinet.rear_stop_boss_height,
+        )
         self._cut_rear_stop_insert_pockets(frame)
 
         self._add_cable_clip_mount_bosses(frame)
+        self._add_radial_boss_ribs(
+            frame,
+            self._cable_clip_mount_positions(),
+            boss_diameter=cabinet.cable_clip_boss_diameter,
+            boss_height=cabinet.cable_clip_boss_height,
+        )
         self._cut_cable_clip_insert_pockets(frame)
 
+        self._add_screen_support_bridges(frame)
         self._add_screen_support_mount_bosses(frame)
+        self._add_radial_boss_ribs(
+            frame,
+            self._screen_support_mount_positions(),
+            boss_diameter=cabinet.screen_support_boss_diameter,
+            boss_height=cabinet.screen_support_boss_height,
+        )
         self._cut_screen_support_insert_pockets(frame)
 
         return frame.clean().build()
