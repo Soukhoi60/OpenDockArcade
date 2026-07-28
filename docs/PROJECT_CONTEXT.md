@@ -52,6 +52,13 @@ Deux butées avant amovibles empêchent le portable de glisser.
 La façade I/O reçoit un insert central amovible pour deux ports USB-A.
 Le modèle exact des rallonges ne modifie que ce petit insert.
 
+Le modèle retenu est un lot Chenyang de deux rallonges USB 2.0 Type-A
+mâle/femelle de 40 cm, avec fiches mâles coudées en sens opposés
+(Amazon ASIN B081B2KYZN, lien initial B01N6RVCLU).
+
+Les boîtiers femelles moulés seront mesurés à réception. L’insert central
+recevra ensuite un berceau de maintien adapté, sans modifier la façade.
+
 Un bezel amovible encadre l'écran sans démonter le portable.
 
 La fenêtre conserve 2 mm de jeu autour de la zone visible.

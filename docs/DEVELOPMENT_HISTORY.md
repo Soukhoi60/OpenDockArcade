@@ -190,6 +190,21 @@ Validation STEP et validation d'assemblage OK.
 
 ---
 
+### Rallonges USB-A retenues
+
+Sélection du lot Chenyang de deux rallonges USB 2.0 Type-A
+mâle/femelle de 40 cm, avec fiches mâles coudées en sens opposés.
+
+Référence Amazon canonique : B081B2KYZN.
+
+Les boîtiers femelles moulés ne possèdent pas de fixation de panneau.
+Leur maintien sera intégré au seul insert central après mesure du
+produit reçu.
+
+La façade I/O V1.0 et toutes ses interfaces restent inchangées.
+
+---
+
 ## Bezel
 
 ### V1.0

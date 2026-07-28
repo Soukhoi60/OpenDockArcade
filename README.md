@@ -100,9 +100,15 @@ thermiques.
 
 ## Point restant
 
-Les ouvertures USB-A actuelles de 18 × 10 mm sont provisoires.
-Le choix du modèle exact de rallonge ne modifiera que l’insert central
-de façade.
+Le câble retenu est le lot Chenyang de deux rallonges USB 2.0 Type-A
+mâle/femelle de 40 cm, avec fiches mâles coudées à gauche et à droite
+([Amazon ASIN B081B2KYZN](https://www.amazon.fr/dp/B081B2KYZN),
+lien initial `B01N6RVCLU`).
+
+Les prises femelles sont moulées et ne possèdent pas de fixation de
+panneau. Les ouvertures actuelles de 18 × 10 mm restent donc provisoires
+jusqu’à la mesure du produit reçu. Seul l’insert central sera adapté
+avec un berceau de maintien ; la façade validée restera inchangée.
 
 ## Documentation du projet
 

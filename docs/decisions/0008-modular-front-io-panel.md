@@ -32,3 +32,30 @@ support sur une Bambu Lab A1.
 
 Les STEP structurels V1.0 sont validés. L'insert USB ne doit être
 imprimé définitivement qu'après mesure du connecteur retenu.
+
+## Modèle de rallonge retenu
+
+Le modèle sélectionné est le lot Chenyang de deux rallonges USB 2.0
+Type-A mâle/femelle de 40 cm, avec fiches mâles coudées à gauche et à
+droite.
+
+Référence Amazon canonique : `B081B2KYZN`.
+
+Le lien initial fourni sous l’ASIN `B01N6RVCLU` redirige vers cette
+référence.
+
+Les prises femelles sont des boîtiers moulés sans oreilles ni vis de
+fixation. L’insert final utilisera donc un berceau arrière imprimé pour
+les immobiliser.
+
+Les cotes suivantes doivent être relevées sur le produit reçu avant la
+modification :
+
+- largeur et hauteur maximales du boîtier femelle ;
+- longueur du corps jusqu’à la sortie de câble ;
+- dimensions et profondeur de l’épaulement avant ;
+- diamètre du câble et dimensions du serre-câble ;
+- jeu nécessaire pour insérer et retirer une fiche USB-A.
+
+Les ouvertures de 18 × 10 mm restent provisoires jusque-là. La baie,
+la façade, ses fixations et les flancs restent figés.

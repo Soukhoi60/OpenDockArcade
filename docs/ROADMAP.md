@@ -60,4 +60,8 @@ Résultats :
 
 Prochain objectif :
 
-- confirmation physique du modèle de rallonge USB-A
+- réception et mesure des deux prises femelles Chenyang
+
+- adaptation du seul insert central USB-A avec un berceau de maintien
+
+- impression et validation physique de l’insert

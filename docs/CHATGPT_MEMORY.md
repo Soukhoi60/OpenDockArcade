@@ -166,4 +166,7 @@ L'objectif est qu'un nouvel agent puisse reprendre immédiatement le développem
 - documentation V1.0 finalisée
 - visserie : 22 M3×6, 12 M3×8, 46 M3×20, toutes à tête basse
 - publication GitHub préparée sous MIT et CERN-OHL-S-2.0
-- prochain objectif : confirmer le modèle physique de rallonge USB-A
+- rallonges retenues : lot Chenyang USB 2.0 Type-A mâle/femelle 40 cm,
+  ASIN B081B2KYZN
+- prochain objectif : mesurer les prises femelles reçues et adapter
+  uniquement l’insert central USB-A
