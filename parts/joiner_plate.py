@@ -19,6 +19,11 @@ class JoinerPlate:
     - vertical : liaison avant/arrière.
     """
 
+    VERSION = "1.1"
+
+    _MIN_WEB_WIDTH = 12.0
+    _TRANSITION_FILLET = 2.0
+
     def __init__(self, orientation: str = "horizontal") -> None:
         if orientation not in {"horizontal", "vertical"}:
             raise ValueError(
@@ -57,20 +62,120 @@ class JoinerPlate:
             (0.0, half_spacing),
         ]
 
-    def build(self) -> cq.Workplane:
-        """Construit la plaque avec trous et logements de têtes de vis."""
+    def _validate_parameters(self) -> None:
+        """Vérifie les dimensions et les interfaces de la plaque."""
 
-        width, depth = self._dimensions()
+        if cabinet.joiner_plate_length <= 0.0:
+            raise ValueError(
+                "joiner_plate_length doit être supérieur à zéro."
+            )
 
-        plate = (
+        if cabinet.joiner_plate_width <= 0.0:
+            raise ValueError(
+                "joiner_plate_width doit être supérieur à zéro."
+            )
+
+        if cabinet.joiner_plate_thickness <= 0.0:
+            raise ValueError(
+                "joiner_plate_thickness doit être supérieur à zéro."
+            )
+
+        if cabinet.joiner_hole_spacing <= 0.0:
+            raise ValueError(
+                "joiner_hole_spacing doit être supérieur à zéro."
+            )
+
+        if (
+            cabinet.joiner_hole_spacing
+            + cabinet.joiner_plate_width
+            > cabinet.joiner_plate_length
+        ):
+            raise ValueError(
+                "Les bossages dépassent la longueur de la plaque."
+            )
+
+        if not (
+            0.0
+            < cabinet.joiner_screw_head_depth
+            < cabinet.joiner_plate_thickness
+        ):
+            raise ValueError(
+                "joiner_screw_head_depth doit rester inférieur "
+                "à l'épaisseur de la plaque."
+            )
+
+    def _web_width(self) -> float:
+        """Retourne la largeur de l'âme centrale porteuse."""
+
+        return min(
+            cabinet.joiner_plate_width,
+            max(
+                self._MIN_WEB_WIDTH,
+                cabinet.joiner_plate_width * 2.0 / 3.0,
+            ),
+        )
+
+    def _build_reinforced_body(self) -> cq.Workplane:
+        """
+        Construit deux bossages reliés par une âme centrale.
+
+        Les bossages conservent la largeur et la longueur maximales
+        de la plaque V1.0. Seules les zones peu sollicitées sont
+        supprimées.
+        """
+
+        web_width = self._web_width()
+        thickness = cabinet.joiner_plate_thickness
+
+        if self.orientation == "horizontal":
+            web_x = cabinet.joiner_hole_spacing
+            web_y = web_width
+        else:
+            web_x = web_width
+            web_y = cabinet.joiner_hole_spacing
+
+        body = (
             cq.Workplane("XY")
             .box(
-                width,
-                depth,
-                cabinet.joiner_plate_thickness,
+                web_x,
+                web_y,
+                thickness,
                 centered=(True, True, False),
             )
         )
+
+        for x, y in self._hole_positions():
+            boss = (
+                cq.Workplane("XY")
+                .center(x, y)
+                .circle(
+                    cabinet.joiner_plate_width / 2.0
+                )
+                .extrude(thickness)
+            )
+
+            body = body.union(boss)
+
+        maximum_fillet = min(
+            self._TRANSITION_FILLET,
+            thickness / 2.0 - 0.2,
+        )
+
+        if maximum_fillet > 0.0:
+            body = (
+                body
+                .edges("|Z")
+                .fillet(maximum_fillet)
+            )
+
+        return body.clean()
+
+    def build(self) -> cq.Workplane:
+        """Construit la plaque avec trous et logements de têtes de vis."""
+
+        self._validate_parameters()
+
+        plate = self._build_reinforced_body()
 
         for x, y in self._hole_positions():
             # Trou traversant pour la vis M3.

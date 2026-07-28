@@ -1,10 +1,21 @@
 ---
-name: Generic issue
-about: Use this if none of the more specific templates fit your issue
+name: Question générale
+about: Question qui ne correspond pas aux autres modèles
 title: ''
-labels: ''
+labels: question
 assignees: ''
-
 ---
 
-<!-- If you have a question, please first make sure it is not already answered in the README.md or https://cadquery.readthedocs.io -->
+## Question
+
+Décris clairement le point à éclaircir.
+
+## Contexte
+
+- Version de la pièce ou du document :
+- Fichier concerné :
+- Imprimante et matériau, si pertinent :
+
+## Informations complémentaires
+
+Ajoute ici toute photo, capture ou mesure utile.

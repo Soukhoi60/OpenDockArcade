@@ -12,6 +12,7 @@ from typing import Iterable
 def write_assembly_guide(
     steps: Iterable[str],
     output_path: Path,
+    fasteners: Iterable[str] = (),
 ) -> None:
     """Écrit le guide d’assemblage au format Markdown."""
 
@@ -21,12 +22,30 @@ def write_assembly_guide(
     )
 
     steps_list = list(steps)
+    fastener_list = list(fasteners)
 
     lines = [
         "# OpenDock Arcade — Guide d’assemblage",
         "",
         "Ce document est généré automatiquement par `generate.py`.",
         "",
+    ]
+
+    if fastener_list:
+        lines.extend(
+            [
+                "## Visserie requise",
+                "",
+                *[
+                    f"- {fastener}"
+                    for fastener in fastener_list
+                ],
+                "",
+            ]
+        )
+
+    lines.extend(
+        [
         "## Avant de commencer",
         "",
         "- Vérifier que toutes les pièces imprimées sont propres.",
@@ -36,7 +55,8 @@ def write_assembly_guide(
         "",
         "## Ordre d’assemblage",
         "",
-    ]
+        ]
+    )
 
     for index, step in enumerate(
         steps_list,
@@ -53,7 +73,7 @@ def write_assembly_guide(
         [
             "## Vérifications finales",
             "",
-            "- Le châssis repose à plat.",
+            "- Le châssis est fixé à 12° et parallèle au Control Panel.",
             "- Les quatre modules sont correctement alignés.",
             "- Aucune tête de vis ne dépasse.",
             "- Les guides ne compriment pas le portable.",

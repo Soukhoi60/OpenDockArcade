@@ -12,6 +12,12 @@ from typing import Literal
 import cadquery as cq
 
 from config import cabinet
+from core.placement import (
+    bezel_side_mount_positions,
+    chassis_side_mount_positions,
+    control_panel_side_mount_positions,
+    front_io_side_mount_positions,
+)
 
 
 PanelSide = Literal["left", "right"]
@@ -58,6 +64,8 @@ class SidePanel:
 
     Le profil est construit sur le plan XZ puis extrudé suivant Y.
     """
+
+    VERSION = "1.5"
 
     def __init__(
         self,
@@ -661,9 +669,9 @@ class SidePanel:
                             cabinet
                             .side_panel_joiner_screw_diameter
                         ),
-                        start_y=-0.2,
+                        start_y=0.2,
                         length=thickness + 0.4,
-                        direction_y=1.0,
+                        direction_y=-1.0,
                     )
                 else:
                     hole = self._make_y_cylinder(
@@ -673,9 +681,9 @@ class SidePanel:
                             cabinet
                             .side_panel_joiner_screw_diameter
                         ),
-                        start_y=0.2,
+                        start_y=-0.2,
                         length=thickness + 0.4,
-                        direction_y=-1.0,
+                        direction_y=1.0,
                     )
 
                 result = result.cut(hole)
@@ -748,9 +756,9 @@ class SidePanel:
                             cabinet
                             .side_panel_joiner_screw_head_diameter
                         ),
-                        start_y=thickness + 0.1,
+                        start_y=-thickness - 0.1,
                         length=pocket_depth + 0.2,
-                        direction_y=-1.0,
+                        direction_y=1.0,
                     )
                 else:
                     pocket = self._make_y_cylinder(
@@ -760,14 +768,195 @@ class SidePanel:
                             cabinet
                             .side_panel_joiner_screw_head_diameter
                         ),
-                        start_y=-thickness - 0.1,
+                        start_y=thickness + 0.1,
                         length=pocket_depth + 0.2,
-                        direction_y=1.0,
+                        direction_y=-1.0,
                     )
 
                 result = result.cut(pocket)
 
         return result
+
+    def _top_panel_mount_positions(
+        self,
+    ) -> list[tuple[float, float]]:
+        """Retourne les deux fixations du panneau supérieur."""
+
+        front_x = cabinet.side_panel_top_front_x
+        rear_x = cabinet.side_panel_depth
+
+        mount_offset = (
+            cabinet.top_panel_mount_offset
+        )
+
+        mount_z = (
+            cabinet.side_panel_height
+            - cabinet.top_panel_mount_boss_height / 2.0
+        )
+
+        return [
+            (
+                front_x + mount_offset,
+                mount_z,
+            ),
+            (
+                rear_x - mount_offset,
+                mount_z,
+            ),
+        ]
+
+    def _cut_top_panel_mount_holes(
+        self,
+        panel: cq.Workplane,
+    ) -> cq.Workplane:
+        """
+        Découpe les fixations latérales du panneau supérieur.
+
+        Les trous traversent le flanc depuis sa face extérieure et
+        reçoivent un lamage pour les têtes de vis M3.
+        """
+
+        return self._cut_external_mount_holes(
+            panel,
+            positions=self._top_panel_mount_positions(),
+            screw_diameter=(
+                cabinet.top_panel_mount_screw_diameter
+            ),
+            head_diameter=(
+                cabinet.top_panel_mount_screw_head_diameter
+            ),
+            head_depth=(
+                cabinet.top_panel_mount_screw_head_depth
+            ),
+        )
+
+    def _cut_external_mount_holes(
+        self,
+        panel: cq.Workplane,
+        *,
+        positions: list[tuple[float, float]],
+        screw_diameter: float,
+        head_diameter: float,
+        head_depth: float,
+    ) -> cq.Workplane:
+        """Découpe une interface vissée depuis la face extérieure."""
+
+        result = panel
+        thickness = cabinet.side_panel_thickness
+
+        if self.side == "left":
+            start_y = -thickness - 0.2
+            direction_y = 1.0
+        else:
+            start_y = thickness + 0.2
+            direction_y = -1.0
+
+        for x, z in positions:
+            through_hole = self._make_y_cylinder(
+                x=x,
+                z=z,
+                diameter=screw_diameter,
+                start_y=start_y,
+                length=thickness + 0.4,
+                direction_y=direction_y,
+            )
+
+            head_pocket = self._make_y_cylinder(
+                x=x,
+                z=z,
+                diameter=head_diameter,
+                start_y=start_y,
+                length=head_depth + 0.4,
+                direction_y=direction_y,
+            )
+
+            result = (
+                result
+                .cut(through_hole)
+                .cut(head_pocket)
+            )
+
+        return result
+
+    def _cut_chassis_mount_holes(
+        self,
+        panel: cq.Workplane,
+    ) -> cq.Workplane:
+        """Découpe les deux fixations latérales du châssis."""
+
+        return self._cut_external_mount_holes(
+            panel,
+            positions=chassis_side_mount_positions(),
+            screw_diameter=(
+                cabinet.chassis_side_mount_screw_diameter
+            ),
+            head_diameter=(
+                cabinet.chassis_side_mount_screw_head_diameter
+            ),
+            head_depth=(
+                cabinet.chassis_side_mount_screw_head_depth
+            ),
+        )
+
+    def _cut_control_panel_mount_holes(
+        self,
+        panel: cq.Workplane,
+    ) -> cq.Workplane:
+        """Découpe les deux fixations latérales du Control Panel."""
+
+        return self._cut_external_mount_holes(
+            panel,
+            positions=control_panel_side_mount_positions(),
+            screw_diameter=(
+                cabinet.control_panel_mount_screw_diameter
+            ),
+            head_diameter=(
+                cabinet.control_panel_mount_screw_head_diameter
+            ),
+            head_depth=(
+                cabinet.control_panel_mount_screw_head_depth
+            ),
+        )
+
+    def _cut_front_io_mount_holes(
+        self,
+        panel: cq.Workplane,
+    ) -> cq.Workplane:
+        """Decoupe la fixation laterale de la facade I/O."""
+
+        return self._cut_external_mount_holes(
+            panel,
+            positions=front_io_side_mount_positions(),
+            screw_diameter=(
+                cabinet.front_io_side_mount_screw_diameter
+            ),
+            head_diameter=(
+                cabinet.front_io_side_mount_screw_head_diameter
+            ),
+            head_depth=(
+                cabinet.front_io_side_mount_screw_head_depth
+            ),
+        )
+
+    def _cut_bezel_mount_holes(
+        self,
+        panel: cq.Workplane,
+    ) -> cq.Workplane:
+        """Decoupe les deux fixations laterales du bezel."""
+
+        return self._cut_external_mount_holes(
+            panel,
+            positions=bezel_side_mount_positions(),
+            screw_diameter=(
+                cabinet.bezel_side_mount_screw_diameter
+            ),
+            head_diameter=(
+                cabinet.bezel_side_mount_screw_head_diameter
+            ),
+            head_depth=(
+                cabinet.bezel_side_mount_screw_head_depth
+            ),
+        )
 
     def _section_definitions(
         self,
@@ -960,6 +1149,26 @@ class SidePanel:
         )
 
         panel = self._cut_joiner_head_pockets(
+            panel
+        )
+
+        panel = self._cut_top_panel_mount_holes(
+            panel
+        )
+
+        panel = self._cut_chassis_mount_holes(
+            panel
+        )
+
+        panel = self._cut_control_panel_mount_holes(
+            panel
+        )
+
+        panel = self._cut_front_io_mount_holes(
+            panel
+        )
+
+        panel = self._cut_bezel_mount_holes(
             panel
         )
 

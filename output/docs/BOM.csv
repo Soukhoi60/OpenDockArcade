@@ -1,27 +1,39 @@
 ﻿Catégorie;Élément;Quantité;Matériau;Référence;Notes
 Structure de borne;Clé d’alignement de flanc;28;PETG;side_panel_alignment_key_x28.stl;Deux clés par jonction, quatorze clés par flanc.
 Structure de borne;Plaque de jonction de flanc;14;PETG;side_panel_joiner_x14.stl;Sept plaques sur la face intérieure de chaque flanc.
-Visserie;Vis M3 pour les flancs;28;Acier;M3;Deux vis par plaque de jonction.
-Visserie;Insert thermique M3 pour les flancs;28;Laiton;M3;Deux inserts par plaque de jonction.
+Visserie;Vis M3 × 6 mm à tête basse;22;Acier;M3×6;"Plaques de jonction du châssis, du panneau supérieur, du Control Panel et du bezel ; insert USB-A."
+Visserie;Vis M3 × 8 mm à tête basse;12;Acier;M3×8;Guides, butées, supports d’écran et clips de câbles.
+Visserie;Vis M3 × 20 mm à tête basse;46;Acier;M3×20;Assemblage des flancs et toutes les fixations latérales à travers les flancs.
+Visserie;Insert thermique M3;80;Laiton;M3, Ø4,6 × 5 mm;"Logements nominaux Ø4,6 × 5,2 mm ; valider sur l’éprouvette avant la série."
 Structure de borne;Flanc gauche;1;PETG ou panneau usiné;side_panel_left.stl;Prototype imprimé. La version finale pourra être découpée dans un panneau.
 Structure de borne;Flanc droit;1;PETG ou panneau usiné;side_panel_right.stl;Miroir exact du flanc gauche.
-Structure de borne;Sections imprimables du flanc gauche;6;PETG;side_panel_left_*.stl;Six sections constituant le flanc gauche. Les fixations seront ajoutées au sprint suivant.
+Structure de borne;Sections imprimables du flanc gauche;6;PETG;side_panel_left_*.stl;Six sections constituant le flanc gauche.
 Structure de borne;Sections imprimables du flanc droit;6;PETG;side_panel_right_*.stl;Six sections constituant le flanc droit.
-Pièce imprimée;Support arrière de l’écran;2;PETG;screen_support_x2.stl;Ajouter une protection souple sur la surface en contact avec l’écran.
-Protection;Mousse ou TPU adhésif;2;Mousse, feutre ou TPU;;À placer sur les supports arrière afin de protéger le capot de l’écran.
+Pièce imprimée;Support arrière de l’écran;2;PETG;screen_support_x2.stl;Installer le capuchon TPU dédié sur la surface en contact avec l’écran.
+Protection;Capuchon TPU de support d’écran;2;TPU 95A;screen_support_pad_x2.stl;Coiffe la surface PETG du support et protège le capot de l’écran.
+Pièce imprimée;Module gauche du panneau supérieur;1;PETG;top_panel_left.stl;Face extérieure imprimée contre le plateau.
+Pièce imprimée;Module droit du panneau supérieur;1;PETG;top_panel_right.stl;Face extérieure imprimée contre le plateau.
+Pièce imprimée;Module gauche du Control Panel;1;PETG;control_panel_left.stl;Surface vierge pour contrôleurs USB déportés.
+Pièce imprimée;Module droit du Control Panel;1;PETG;control_panel_right.stl;Surface vierge pour contrôleurs USB déportés.
+Pièce imprimée;Module gauche de la façade I/O;1;PETG;front_io_panel_left.stl;Fixé entre le flanc gauche et l'insert central.
+Pièce imprimée;Module droit de la façade I/O;1;PETG;front_io_panel_right.stl;Fixé entre le flanc droit et l'insert central.
+Pièce imprimée;Insert de façade pour deux USB-A;1;PETG;front_io_insert_usb_x1.stl;Découpes provisoires à confirmer selon les deux connecteurs USB-A retenus.
+Équipement;Rallonge USB-A femelle de panneau;2;;À sélectionner;Le modèle exact détermine les dimensions finales de l'insert amovible.
+Pièce imprimée;Demi-bezel gauche;1;PETG;bezel_left.stl;Cadre amovible autour de l'écran du portable.
+Pièce imprimée;Demi-bezel droit;1;PETG;bezel_right.stl;Cadre amovible autour de l'écran du portable.
+Pièce imprimée;Plaque de jonction du bezel;2;PETG;bezel_joiner_x2.stl;Plaques encastrées sur la face avant du bezel.
 Pièce imprimée;Module de châssis avant gauche;1;PETG;chassis_front_left.stl;
 Pièce imprimée;Module de châssis avant droit;1;PETG;chassis_front_right.stl;
 Pièce imprimée;Module de châssis arrière gauche;1;PETG;chassis_rear_left.stl;
 Pièce imprimée;Module de châssis arrière droit;1;PETG;chassis_rear_right.stl;
-Pièce imprimée;Plaque de jonction horizontale;2;PETG;joiner_horizontal_x2.stl;
+Pièce imprimée;Plaque de jonction horizontale;6;PETG;joiner_horizontal_x2.stl;Deux plaques pour le châssis, deux pour le panneau supérieur et deux pour le Control Panel.
 Pièce imprimée;Plaque de jonction verticale;2;PETG;joiner_vertical_x2.stl;
 Pièce imprimée;Guide latéral gauche;2;PETG;laptop_guide_left_x2.stl;
 Pièce imprimée;Guide latéral droit;2;PETG;laptop_guide_right_x2.stl;
 Pièce imprimée;Butée arrière;2;PETG;laptop_rear_stop_x2.stl;
+Pièce imprimée;Butée avant;2;PETG;laptop_front_stop_x2.stl;Retient le portable sur le châssis incliné.
 Pièce imprimée;Clip de câble arrière;2;PETG;cable_clip_x2.stl;
 Outil de calibration;Éprouvette pour inserts thermiques M3;1;PETG;insert_test_coupon.stl;À imprimer avant le châssis pour choisir le meilleur diamètre de logement.
 Outil de calibration;Éprouvette de passage des vis M3;1;PETG;m3_screw_test_coupon.stl;Permet de choisir le diamètre réel des trous traversants et de tester les têtes de vis.
 Pièce imprimée;Patin antidérapant;6;TPU;tpu_pad_x6.stl;
-Visserie;Vis M3;16;Acier;M3;Longueur à confirmer après le premier prototype.
-Visserie;Insert thermique M3;16;Laiton;M3;
 Équipement;Ordinateur portable;1;;ASUS R753UX-T4039T;Dimensions déclarées : 415 × 275 × 32 mm.

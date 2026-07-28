@@ -1,13 +1,31 @@
 ﻿Élément;Quantité;Spécification;Utilisation;Notes
 Insert thermique M3;28;M3, diamètre extérieur selon config.py;Plaques d’assemblage des sections de flanc;
-Vis M3;28;M3 à tête cylindrique, longueur conseillée 22 à 25 mm;Assemblage des sections de flanc;La longueur définitive dépend de la profondeur réelle de l’insert.
+Vis M3;28;M3 × 20 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Assemblage des sections de flanc;M3×20 : 15,6 mm traversés après lamage et 4,4 mm d’engagement dans l’insert.
 Insert thermique M3;2;M3, diamètre extérieur selon config.py;Supports arrière de l’écran;
-Vis M3;2;M3 à tête cylindrique;Supports arrière de l’écran;
+Vis M3;2;M3 × 8 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Supports arrière de l’écran;
 Insert thermique M3;8;M3, diamètre extérieur selon config.py;Assemblage des quatre modules du châssis;
-Vis M3;8;M3, longueur à confirmer;Plaques de jonction du châssis;
+Vis M3;8;M3 × 6 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Plaques de jonction du châssis;M3×6 : 1,8 mm traversé après lamage et 4,2 mm d’engagement dans l’insert.
+Insert thermique M3;4;M3, diamètre extérieur selon config.py;Fixation haute du châssis entre les flancs;
+Vis M3;4;M3 × 20 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Fixation latérale du châssis;
+Insert thermique M3;8;M3, diamètre extérieur selon config.py;Jonction centrale et fixation latérale du panneau supérieur;
+Vis M3;4;M3 × 6 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Plaques centrales du panneau supérieur;
+Vis M3;4;M3 × 20 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Fixation latérale du panneau supérieur;
+Insert thermique M3;8;M3, diamètre extérieur selon config.py;Jonction centrale et fixation latérale du Control Panel;
+Vis M3;4;M3 × 6 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Plaques centrales du Control Panel;
+Vis M3;4;M3 × 20 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Fixation latérale du Control Panel;
+Insert thermique M3;2;M3, diamètre extérieur selon config.py;Fixation latérale de la façade I/O;
+Vis M3;2;M3 × 20 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Fixation de la façade I/O dans les flancs;
+Insert thermique M3;2;M3, diamètre extérieur selon config.py;Fixation de l'insert USB-A amovible;
+Vis M3;2;M3 × 6 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Insert USB-A de la façade;
+Insert thermique M3;4;M3, diamètre extérieur selon config.py;Fixation latérale du bezel;
+Vis M3;4;M3 × 20 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Fixation du bezel dans les flancs;
+Insert thermique M3;4;M3, diamètre extérieur selon config.py;Jonction centrale des deux demi-bezels;
+Vis M3;4;M3 × 6 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Plaques de jonction du bezel;
 Insert thermique M3;4;M3, diamètre extérieur selon config.py;Guides latéraux du portable;
-Vis M3;4;M3 à tête cylindrique;Guides latéraux du portable;
+Vis M3;4;M3 × 8 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Guides latéraux du portable;
 Insert thermique M3;2;M3, diamètre extérieur selon config.py;Butées arrière du portable;
-Vis M3;2;M3 à tête cylindrique;Butées arrière du portable;
+Vis M3;2;M3 × 8 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Butées arrière du portable;
+Insert thermique M3;2;M3, diamètre extérieur selon config.py;Butées avant du portable;
+Vis M3;2;M3 × 8 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Butées avant du portable;
 Insert thermique M3;2;M3, diamètre extérieur selon config.py;Clips de câbles arrière;
-Vis M3;2;M3 à tête cylindrique;Clips de câbles arrière;
+Vis M3;2;M3 × 8 mm, tête basse six pans creux, Ø tête ≤ 6.5 mm, hauteur ≤ 2.2 mm;Clips de câbles arrière;

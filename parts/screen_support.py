@@ -22,9 +22,11 @@ class ScreenSupport:
     - un bras incliné vers l’arrière ;
     - une surface supérieure de contact avec l’écran.
 
-    La face de contact devra recevoir une petite protection
-    souple afin de ne pas marquer le capot de l’écran.
+    La face de contact reçoit le capuchon TPU amovible
+    ScreenSupportPad afin de ne pas marquer le capot.
     """
+
+    VERSION = "1.1"
 
     def _build_base(self) -> cq.Workplane:
         """Construit la base horizontale."""
@@ -97,8 +99,8 @@ class ScreenSupport:
         """
         Construit la surface située au sommet du support.
 
-        Cette surface est en PETG. Une protection en mousse,
-        feutre ou TPU devra être ajoutée pendant l’assemblage.
+        Cette surface en PETG reçoit le capuchon TPU dédié
+        pendant l’assemblage.
         """
 
         angle_degrees = (

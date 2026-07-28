@@ -1,6 +1,6 @@
 """
 OpenDock Arcade
-Parametric modular lower chassis
+Parametric modular lower chassis V2.7
 """
 
 from __future__ import annotations
@@ -9,13 +9,40 @@ import cadquery as cq
 
 from config import cabinet, laptop
 from core.frame import Frame
+from core.placement import (
+    chassis_installation_angle,
+    chassis_installation_depth,
+    chassis_installation_z,
+)
 
 
 class Chassis:
-    """Châssis inférieur modulaire adapté au portable."""
+    """Châssis modulaire V2.7 incliné sous le Control Panel."""
+
+    VERSION = "2.7"
 
     def __init__(self) -> None:
         self.pad_positions: list[tuple[float, float]] = []
+
+    def installation_z(self) -> float:
+        """
+        Retourne la translation verticale du châssis dans la borne.
+
+        La cote conserve le dégagement configuré entre le dessus du
+        portable et les renforts intérieurs du Control Panel.
+        """
+
+        return chassis_installation_z()
+
+    def installation_depth(self) -> float:
+        """Retourne la translation du chassis depuis l'avant."""
+
+        return chassis_installation_depth()
+
+    def installation_angle(self) -> float:
+        """Retourne l'inclinaison du chassis dans la borne."""
+
+        return chassis_installation_angle()
 
     def _laptop_edges(
         self,
@@ -281,38 +308,59 @@ class Chassis:
             - 0.6
         )
 
-        for x, y in positions:
+        half_width = cabinet.base_width / 2.0
+        half_depth = cabinet.base_depth / 2.0
+
+        def add_rib_if_inside(
+            *,
+            x: float,
+            y: float,
+            width: float,
+            depth: float,
+        ) -> None:
+            """Ajoute une nervure contenue dans l'enveloppe du châssis."""
+
+            if (
+                x - width / 2.0 < -half_width
+                or x + width / 2.0 > half_width
+                or y - depth / 2.0 < -half_depth
+                or y + depth / 2.0 > half_depth
+            ):
+                return
+
             frame.add_box(
+                x=x,
+                y=y,
+                z=rib_z,
+                width=width,
+                depth=depth,
+                height=rib_height,
+            )
+
+        for x, y in positions:
+            add_rib_if_inside(
                 x=x - radial_offset,
                 y=y,
-                z=rib_z,
                 width=rib_length,
                 depth=rib_width,
-                height=rib_height,
             )
-            frame.add_box(
+            add_rib_if_inside(
                 x=x + radial_offset,
                 y=y,
-                z=rib_z,
                 width=rib_length,
                 depth=rib_width,
-                height=rib_height,
             )
-            frame.add_box(
+            add_rib_if_inside(
                 x=x,
                 y=y - radial_offset,
-                z=rib_z,
                 width=rib_width,
                 depth=rib_length,
-                height=rib_height,
             )
-            frame.add_box(
+            add_rib_if_inside(
                 x=x,
                 y=y + radial_offset,
-                z=rib_z,
                 width=rib_width,
                 depth=rib_length,
-                height=rib_height,
             )
 
     def _add_joiner_bosses(
@@ -445,6 +493,22 @@ class Chassis:
             ),
         ]
 
+    def _front_stop_mount_positions(
+        self,
+    ) -> list[tuple[float, float]]:
+        """Retourne les deux positions des butees avant."""
+
+        return [
+            (
+                -cabinet.front_stop_mount_x,
+                cabinet.front_stop_mount_y,
+            ),
+            (
+                cabinet.front_stop_mount_x,
+                cabinet.front_stop_mount_y,
+            ),
+        ]
+
     def _add_rear_stop_mount_bosses(
         self,
         frame: Frame,
@@ -477,6 +541,49 @@ class Chassis:
         )
 
         for x, y in self._rear_stop_mount_positions():
+            frame.cut_cylinder(
+                x=x,
+                y=y,
+                z=pocket_z,
+                diameter=cabinet.rear_stop_insert_diameter,
+                depth=(
+                    cabinet.rear_stop_insert_depth
+                    + 0.4
+                ),
+            )
+
+    def _add_front_stop_mount_bosses(
+        self,
+        frame: Frame,
+    ) -> None:
+        """Ajoute les bossages de fixation des butees avant."""
+
+        boss_z = (
+            -cabinet.rear_stop_boss_height
+            + 0.2
+        )
+
+        for x, y in self._front_stop_mount_positions():
+            frame.add_cylinder(
+                x=x,
+                y=y,
+                z=boss_z,
+                diameter=cabinet.rear_stop_boss_diameter,
+                height=cabinet.rear_stop_boss_height,
+            )
+
+    def _cut_front_stop_insert_pockets(
+        self,
+        frame: Frame,
+    ) -> None:
+        """Decoupe les logements des inserts M3 des butees avant."""
+
+        pocket_z = (
+            -cabinet.rear_stop_boss_height
+            - 0.2
+        )
+
+        for x, y in self._front_stop_mount_positions():
             frame.cut_cylinder(
                 x=x,
                 y=y,
@@ -659,29 +766,160 @@ class Chassis:
             )
 
 
-    def _add_longitudinal_ribs(
+    def _add_longitudinal_beams(
         self,
         frame: Frame,
         crossbar_y: list[float],
     ) -> None:
-        """Ajoute deux longerons longitudinaux entre les traverses."""
+        """
+        Ajoute deux longerons porteurs en T inversé.
+
+        La semelle inférieure éloigne la matière de l'axe neutre et
+        stabilise l'âme. La section reste plus légère que l'ancienne
+        nervure rectangulaire tout en reliant les trois traverses.
+        """
 
         if len(crossbar_y) < 3:
             return
 
         length = crossbar_y[-1] - crossbar_y[0]
-        z = -cabinet.rib_height + 0.2
+        center_y = (
+            crossbar_y[0]
+            + crossbar_y[-1]
+        ) / 2.0
         x_offset = cabinet.base_width * 0.18
+
+        web_width = max(
+            3.2,
+            cabinet.rib_width * 0.5,
+        )
+        flange_width = max(
+            16.0,
+            cabinet.rib_width * 2.5,
+        )
+        flange_thickness = max(
+            2.4,
+            cabinet.rib_width * 0.4,
+        )
+
+        web_z = -cabinet.rib_height + 0.2
+        flange_z = web_z
 
         for x in (-x_offset, x_offset):
             frame.add_box(
                 x=x,
-                y=(crossbar_y[0] + crossbar_y[-1]) / 2.0,
-                z=z,
-                width=cabinet.rib_width,
+                y=center_y,
+                z=web_z,
+                width=web_width,
                 depth=length,
                 height=cabinet.rib_height,
             )
+
+            frame.add_box(
+                x=x,
+                y=center_y,
+                z=flange_z,
+                width=flange_width,
+                depth=length,
+                height=flange_thickness,
+            )
+
+    def _side_mount_positions(
+        self,
+    ) -> list[tuple[float, float]]:
+        """Retourne les quatre fixations du châssis aux flancs."""
+
+        return [
+            (side, y)
+            for side in (-1.0, 1.0)
+            for y in (
+                -cabinet.chassis_side_mount_y,
+                cabinet.chassis_side_mount_y,
+            )
+        ]
+
+    def _add_side_mount_bosses(
+        self,
+        frame: Frame,
+    ) -> None:
+        """Ajoute les blocs d'inserts contre les faces des flancs."""
+
+        boss_depth = (
+            cabinet.chassis_side_mount_boss_depth
+        )
+        boss_height = (
+            cabinet.chassis_side_mount_boss_height
+        )
+
+        for side, y in self._side_mount_positions():
+            frame.add_box(
+                x=side * (
+                    cabinet.base_width / 2.0
+                    - boss_depth / 2.0
+                ),
+                y=y,
+                z=(
+                    cabinet.base_thickness
+                    - boss_height
+                ),
+                width=boss_depth,
+                depth=(
+                    cabinet.chassis_side_mount_boss_width
+                ),
+                height=boss_height,
+            )
+
+    def _make_x_cylinder(
+        self,
+        *,
+        start_x: float,
+        y: float,
+        z: float,
+        diameter: float,
+        length: float,
+        direction_x: float,
+    ) -> cq.Workplane:
+        """Construit un cylindre orienté suivant l'axe X."""
+
+        solid = cq.Solid.makeCylinder(
+            diameter / 2.0,
+            length,
+            cq.Vector(start_x, y, z),
+            cq.Vector(direction_x, 0.0, 0.0),
+        )
+
+        return cq.Workplane(obj=solid)
+
+    def _cut_side_mount_insert_pockets(
+        self,
+        frame: Frame,
+    ) -> None:
+        """Ouvre les inserts depuis les chants latéraux."""
+
+        width = cabinet.base_width
+        height = cabinet.chassis_side_mount_boss_height
+
+        for side, y in self._side_mount_positions():
+            cutter = self._make_x_cylinder(
+                start_x=side * (
+                    width / 2.0 + 0.2
+                ),
+                y=y,
+                z=(
+                    cabinet.base_thickness
+                    - height / 2.0
+                ),
+                diameter=(
+                    cabinet.chassis_side_mount_insert_diameter
+                ),
+                length=(
+                    cabinet.chassis_side_mount_insert_depth
+                    + 0.4
+                ),
+                direction_x=-side,
+            )
+
+            frame.cut_solid(cutter)
 
     def build_full(self) -> cq.Workplane:
         """Construit le châssis complet avant découpage."""
@@ -712,10 +950,13 @@ class Chassis:
             crossbar_y,
         )
 
-        self._add_longitudinal_ribs(
+        self._add_longitudinal_beams(
             frame,
             crossbar_y,
         )
+
+        self._add_side_mount_bosses(frame)
+        self._cut_side_mount_insert_pockets(frame)
 
         self._cut_pad_pockets(
             frame,
@@ -749,6 +990,15 @@ class Chassis:
             boss_height=cabinet.rear_stop_boss_height,
         )
         self._cut_rear_stop_insert_pockets(frame)
+
+        self._add_front_stop_mount_bosses(frame)
+        self._add_radial_boss_ribs(
+            frame,
+            self._front_stop_mount_positions(),
+            boss_diameter=cabinet.rear_stop_boss_diameter,
+            boss_height=cabinet.rear_stop_boss_height,
+        )
+        self._cut_front_stop_insert_pockets(frame)
 
         self._add_cable_clip_mount_bosses(frame)
         self._add_radial_boss_ribs(

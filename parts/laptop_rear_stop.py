@@ -18,6 +18,8 @@ class LaptopRearStop:
     afin de venir au contact du bord arrière du portable.
     """
 
+    VERSION = "1.0"
+
     def build(self) -> cq.Workplane:
         """Construit une butée arrière avec fixation M3."""
 
@@ -90,3 +92,25 @@ class LaptopRearStop:
         stop = stop.cut(head_pocket)
 
         return stop.clean()
+
+
+class LaptopFrontStop:
+    """
+    Butee avant amovible.
+
+    La piece reprend exactement l'interface M3 de la butee arriere.
+    Sa paroi est retournee pour retenir le bord avant du portable
+    lorsque le chassis est incline.
+    """
+
+    VERSION = "1.0"
+
+    def build(self) -> cq.Workplane:
+        """Construit la version symetrique de la butee arriere."""
+
+        return (
+            LaptopRearStop()
+            .build()
+            .mirror(mirrorPlane="XZ")
+            .clean()
+        )

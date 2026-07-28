@@ -1,0 +1,30 @@
+name: Validation CAO
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Installer CadQuery
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Vérifier les sources
+        run: python -m compileall config.py core parts generate.py validate.py
+
+      - name: Régénérer les livrables
+        run: python generate.py
+
+      - name: Valider les STEP et le plateau
+        run: python validate.py
