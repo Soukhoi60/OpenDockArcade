@@ -165,4 +165,5 @@ L'objectif est qu'un nouvel agent puisse reprendre immédiatement le développem
 - 80 vis M3 et 80 inserts M3
 - documentation V1.0 finalisée
 - visserie : 22 M3×6, 12 M3×8, 46 M3×20, toutes à tête basse
-- prochain objectif : publication GitHub
+- publication GitHub préparée sous MIT et CERN-OHL-S-2.0
+- prochain objectif : confirmer le modèle physique de rallonge USB-A

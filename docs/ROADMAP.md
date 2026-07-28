@@ -50,10 +50,14 @@ Capuchons TPU des supports d'écran — V1.0 validés
 
 Documentation — V1.0 finalisée
 
-Publication GitHub — préparation technique terminée
+Publication GitHub — prête
 
-En attente avant publication finale :
+Résultats :
 
-- choix explicite de la licence du matériel et du code
+- double licence MIT et CERN-OHL-S-2.0 validée
+
+- branche de publication validée
+
+Prochain objectif :
 
 - confirmation physique du modèle de rallonge USB-A

@@ -1,0 +1,9 @@
+OpenDock Arcade — modifications du matériel
+
+Ce fichier accompagne les sources matérielles distribuées sous
+CERN-OHL-S-2.0. Toute personne publiant une modification doit conserver
+les entrées existantes et ajouter la date ainsi qu’une brève description
+de ses changements, conformément à la section 3.3(b) de la licence.
+
+28 juillet 2026 — Publication de la référence initiale OpenDock Arcade :
+châssis V2.7, flancs V1.5, panneaux, façade I/O, bezel et accessoires.

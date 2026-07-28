@@ -1,6 +1,6 @@
 # OpenDock Arcade
 
-Borne d’arcade portable, paramétrique et imprimable en 3D.
+Borne d’arcade portable open source, paramétrique et imprimable en 3D.
 
 Le projet utilise Python et CadQuery. La borne accueille un ordinateur
 portable ASUS R753UX-T4039T complet et amovible : le clavier reste sous
@@ -116,5 +116,11 @@ de façade.
 
 ## Licence
 
-La licence du matériel et du code sera ajoutée avant la publication
-finale du dépôt.
+OpenDock Arcade utilise une double licence :
+
+- code Python et infrastructure : licence MIT ;
+- modèles matériels, STEP, STL et documentation mécanique :
+  CERN-OHL-S-2.0, fortement réciproque.
+
+Les textes complets et la répartition des fichiers sont détaillés dans
+[`LICENSE.md`](LICENSE.md).

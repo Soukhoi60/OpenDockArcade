@@ -1,0 +1,25 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: OpenDock Arcade
+Upstream-Contact: Soukhoi60
+Source: https://github.com/Soukhoi60/OpenDockArcade
+
+Files: *.py
+ core/*
+ parts/*
+ .github/*
+ .gitignore
+ .gitattributes
+ requirements.txt
+ CONTRIBUTING.md
+ README_AI.md
+ AGENTS.md
+Copyright: 2026 Soukhoi60
+License: MIT
+
+Files: README.md
+ docs/*
+ output/*
+ CHANGES.txt
+Copyright: 2026 Soukhoi60
+License: CERN-OHL-S-2.0
+Comment: Source location: https://github.com/Soukhoi60/OpenDockArcade

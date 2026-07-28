@@ -80,7 +80,13 @@ Résultats :
 
 - exclusion des environnements locaux et caches Python
 
-Publication finale en attente du choix explicite de la licence.
+- double licence validée : MIT pour le code et CERN-OHL-S-2.0 pour
+  le matériel
+
+- ajout des textes officiels, de la répartition DEP5 et du journal
+  `CHANGES.txt`
+
+Publication prête.
 
 ---
 
